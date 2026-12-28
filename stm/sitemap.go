@@ -100,6 +100,10 @@ func (sm *Sitemap) Add(url interface{}) *Sitemap {
 
 // XMLContent returns the XML content of the sitemap
 func (sm *Sitemap) XMLContent() []byte {
+	if sm.bldr == nil {
+		// Add creates the builder lazily. An empty file only needs the XML wrapper.
+		return (&BuilderFile{}).XMLContent()
+	}
 	return sm.bldr.XMLContent()
 }
 
