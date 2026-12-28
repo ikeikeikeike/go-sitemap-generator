@@ -2,6 +2,7 @@ package stm
 
 import (
 	"bytes"
+	"encoding/xml"
 	"reflect"
 	"testing"
 
@@ -251,4 +252,23 @@ func TestSitemapGenerator(t *testing.T) {
 		t.Error(`Failed to generate dataindex`)
 	}
 
+}
+
+func TestXMLContentBeforeFirstURL(t *testing.T) {
+	sm := NewSitemap(0).Create()
+	for _, want := range []int{0, 1} {
+		var set struct {
+			XMLName xml.Name   `xml:"urlset"`
+			URLs    []struct{} `xml:"url"`
+		}
+		if err := xml.Unmarshal(sm.XMLContent(), &set); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(set.URLs); got != want {
+			t.Fatalf("got %d URLs, want %d", got, want)
+		}
+		if want == 0 {
+			sm.Add(URL{{"loc", "home"}})
+		}
+	}
 }
