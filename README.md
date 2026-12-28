@@ -15,7 +15,7 @@ import (
 
 
 func main() {
-	sm := stm.NewSitemap(1)
+	sm := stm.NewSitemap(0)
 
 	// Create method must be called first before adding entries to
 	// the sitemap.
@@ -65,15 +65,21 @@ Current Features or To-Do
 ## Getting Started
 
 ### Setting concurrency
-To disable concurrency, set number of CPUs to 1.
-```go
-sm := stm.NewSitemap(1)
-```
 
-If you want to set max CPUs that are available, set number of CPUs <= 0.
+`NewSitemap` sets `runtime.GOMAXPROCS` for the **entire Go process**. This
+affects other goroutines, including HTTP handlers running in the same
+application. It does not set the number of sitemap workers.
+
+The examples use `0`, which sets the limit to `runtime.NumCPU()`. Negative
+values and values greater than `runtime.NumCPU()` have the same effect.
+This can override a lower limit configured by the application.
+
 ```go
 sm := stm.NewSitemap(0)
 ```
+
+Only pass `1` if you intend to limit the whole process to executing Go
+code on one CPU at a time.
 
 ### Preventing Output
 
@@ -81,7 +87,7 @@ To disable all non-essential output you can set `sm.SetVerbose` to `false`.
 To disable output inline use the following:
 
 ```go
-sm := stm.NewSitemap(1)
+sm := stm.NewSitemap(0)
 sm.SetVerbose(false)
 ```
 
@@ -135,7 +141,7 @@ import (
 )
 
 func main() {
-	sm := stm.NewSitemap(1)
+	sm := stm.NewSitemap(0)
 	sm.SetDefaultHost("http://example.com")
 	sm.SetSitemapsPath("sitemap-generator") // default: public
 	sm.SetSitemapsHost("http://s3.amazonaws.com/sitemap-generator/")
@@ -328,7 +334,7 @@ import (
 )
 
 func buildSitemap() *stm.Sitemap {
-	sm := stm.NewSitemap(1)
+	sm := stm.NewSitemap(0)
 	sm.SetDefaultHost("http://example.com")
 
 	sm.Create()
