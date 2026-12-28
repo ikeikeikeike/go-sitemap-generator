@@ -5,7 +5,8 @@ import (
 	"runtime"
 )
 
-// NewSitemap returns the created the Sitemap's pointer
+// NewSitemap creates a sitemap and sets GOMAXPROCS for the entire process.
+// Values outside [1, runtime.NumCPU()] select runtime.NumCPU().
 func NewSitemap(maxProc int) *Sitemap {
 	log.SetFlags(log.LstdFlags | log.Llongfile)
 	if maxProc < 1 || maxProc > runtime.NumCPU() {
